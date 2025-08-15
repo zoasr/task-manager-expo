@@ -1,75 +1,70 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { db } from "@/db/db";
+import { usersTable } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { useLiveQuery } from "drizzle-orm/expo-sqlite";
+import { Button, Text, View } from "react-native";
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+import Animated from "react-native-reanimated";
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
-  );
-}
+	const { data: users } = useLiveQuery(db.select().from(usersTable));
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
+	return (
+		<>
+			{users.length === 0 && (
+				<View className="flex flex-col justify-center items-center mt-40 h-4/6 bg-red-500">
+					<Text className="text-2xl font-bold text-center text-white uppercase">
+						No users yet
+					</Text>
+				</View>
+			)}
+			<Animated.ScrollView
+				className="flex-1 py-[16px] m-12 "
+				key={"animated-scroll-view"}
+			>
+				<View className="flex flex-col flex-1 gap-4 justify-center items-center p-4">
+					{users?.map((user) => (
+						<View
+							key={user.id}
+							className="p-8 w-full bg-green-500 rounded-md transition-colors scale-100 active:bg-red-800 active:scale-95"
+						>
+							<Text className="text-2xl text-center text-white uppercase">
+								{user.id}
+								{"\n"}
+								{user.name}
+								{"\n"}
+								{user.email}
+							</Text>
+							<Button
+								title="Delete Me"
+								color="red"
+								onPress={async () => {
+									await db
+										.delete(usersTable)
+										.where(eq(usersTable.id, user.id))
+										.returning();
+								}}
+								key={user.id}
+							/>
+						</View>
+					))}
+				</View>
+			</Animated.ScrollView>
+
+			<View className="w-[50%] mx-auto my-4 ">
+				<Button
+					title="Add User"
+					color={"green"}
+					onPress={async () => {
+						await db.insert(usersTable).values({
+							name: "John Doe",
+							age: 30,
+							email: "ajshdhjgsd@example.com",
+						});
+					}}
+					key={"add-user"}
+				></Button>
+			</View>
+		</>
+	);
+}
