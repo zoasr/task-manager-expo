@@ -17,8 +17,11 @@ import { Text, View } from "react-native";
 import "./global.css";
 
 export default function RootLayout() {
+	// Handle database migrations on app start
 	const { success, error } = useMigrations(db, migrations);
+	// Get the current color scheme (light/dark mode)
 	const colorScheme = useColorScheme();
+	// Load custom font asynchronously
 	const [loaded] = useFonts({
 		SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
 	});

@@ -17,12 +17,15 @@ export default function HomeScreen() {
 }
 
 function TaskManager() {
+	// Subscribe to real-time task updates from the database
 	const { data: tasksUnmemoized } = useLiveQuery(
 		db.select().from(tasksSchema)
 	);
+	// Local state for the new task input
 	const [text, setText] = useState("");
 
-	const tasks = useMemo(() => tasksUnmemoized, [tasksUnmemoized]);
+	// Memoize tasks to prevent unnecessary re-renders
+	const tasks = useMemo(() => tasksUnmemoized || [], [tasksUnmemoized]);
 
 	const remaining = useMemo(
 		() => tasks.filter((t) => !t.completed).length,
