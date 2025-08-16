@@ -161,14 +161,23 @@ export default function DocumentationScreen() {
 
 			<Collapsible title="Getting Started">
 				<ThemedText>1. Install dependencies:</ThemedText>
-				<ThemedView style={styles.codeBlock}>
+
+				<ThemedView
+					darkColor="black"
+					lightColor="white"
+					style={styles.codeBlock}
+				>
 					<ThemedText style={styles.codeText}>
 						pnpm install
 					</ThemedText>
 				</ThemedView>
 
 				<ThemedText>2. Start the development server:</ThemedText>
-				<ThemedView style={styles.codeBlock}>
+				<ThemedView
+					darkColor="black"
+					lightColor="white"
+					style={styles.codeBlock}
+				>
 					<ThemedText style={styles.codeText}>pnpm start</ThemedText>
 				</ThemedView>
 				<ThemedText>
@@ -182,7 +191,11 @@ export default function DocumentationScreen() {
 				</ThemedText>
 
 				<ThemedText>3. Run on your platform:</ThemedText>
-				<ThemedView style={styles.codeBlock}>
+				<ThemedView
+					style={styles.codeBlock}
+					darkColor="black"
+					lightColor="white"
+				>
 					<ThemedText style={styles.codeText}>
 						pnpm ios # For iOS
 					</ThemedText>
@@ -240,7 +253,7 @@ const styles = StyleSheet.create({
 		fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
 	},
 	codeBlock: {
-		backgroundColor: "#f5f5f5",
+		// backgroundColor: "#f5f5f5",
 		padding: 12,
 		borderRadius: 4,
 		marginVertical: 8,
