@@ -12,37 +12,16 @@ import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 
 import { db } from "@/db/db";
-import { usersTable } from "@/db/schema";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { useEffect } from "react";
 import { Text, View } from "react-native";
 import "./global.css";
 
-const charset = "abcdefghijklmnopqrstuvwxyz";
-const randomString = () =>
-	Array.from({ length: 10 })
-		.map(() => charset[Math.floor(Math.random() * charset.length)])
-		.join("");
-
-const randomUsers = Array.from({ length: 25 }).map(() => ({
-	name: randomString(),
-	age: Math.floor(Math.random() * 100),
-	email: `${randomString()}@${randomString()}.com`,
-}));
 export default function RootLayout() {
 	const { success, error } = useMigrations(db, migrations);
 	const colorScheme = useColorScheme();
 	const [loaded] = useFonts({
 		SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
 	});
-
-	useEffect(() => {
-		if (!success) return;
-		(async () => {
-			await db.delete(usersTable);
-			await db.insert(usersTable).values(randomUsers);
-		})();
-	}, [success]);
 
 	if (error) {
 		return (
